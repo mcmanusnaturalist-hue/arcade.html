@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Litchfield Tang Soo Do — Dojo Study Arcade</title>
+<style>
+  :root {
+    --bg: #0c1021;
+    --panel: #161d3a;
+    --border: #3a56a8;
+    --gold: #ffd447;
+    --red: #e63946;
+    --blue: #3b82f6;
+    --green: #2ec4b6;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 10px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  header p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  #game-shell {
+    width: 100%;
+    max-width: 540px;
+    background: var(--panel);
+    border: 3px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: bold;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #253163;
+    margin-bottom: 8px;
+  }
+  .badge {
+    background: #0c1021;
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: var(--gold);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #d9a773;
+    border: 3px solid #1e293b;
+    border-radius: 6px;
+    image-rendering: pixelated;
+  }
+  /* Overlays */
+  .overlay {
+    margin-top: 8px;
+    background: #0f1630;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .hidden { display: none !important; }
+  label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--gold);
+    margin: 8px 0 4px;
+    font-weight: bold;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: #0c1021;
+    color: #fff;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  button {
+    flex: 1;
+    padding: 10px 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #fff;
+    background: #1e2b58;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.06s, background 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+  button.selected {
+    background: #2b4594;
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  button.primary {
+    background: var(--red);
+    border-color: #ff758f;
+    margin-top: 12px;
+    width: 100%;
+    font-size: 0.95rem;
+  }
+  .path-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.35;
+    background: #0c1021;
+    padding: 8px;
+    border-radius: 5px;
+  }
+  /* Quiz Card */
+  #quiz-cat {
+    font-size: 0.75rem;
+    color: var(--green);
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+  #quiz-prompt {
+    font-size: 0.95rem;
+    margin: 6px 0 10px;
+    line-height: 1.35;
+    color: #fff;
+  }
+  .choice-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 6px;
+    padding: 9px 10px;
+  }
+  #feedback-banner {
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-align: center;
+  }
+  /* Touch D-Pad for Mobile/iPad */
+  #dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 6px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  #dpad button {
+    font-size: 1.1rem;
+    padding: 0;
+    background: #1a2347;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Litchfield Tang Soo Do</h1>
+  <p>Dojo Study Arcade &bull; Tang Soo!</p>
+</header>
+
+<div id="game-shell">
+  <div id="hud">
+    <span class="badge" id="hud-player">Student</span>
+    <span class="badge" id="hud-rank">CHO DAN PREP</span>
+    <span>Score: <span id="hud-score">0</span></span>
+    <span>Lives: <span id="hud-lives">❤️❤️❤️</span></span>
+  </div>
+
+  <canvas id="dojo" width="480" height="320"></canvas>
+
+  <!-- START SETUP SCREEN -->
+  <div id="setup-panel" class="overlay">
+    <label for="name-input">1. Martial Artist Name:</label>
+    <input type="text" id="name-input" maxlength="16" placeholder="Enter your name..." />
+
+    <label>2. Choose Your Character:</label>
+    <div class="btn-row">
+      <button type="button" id="btn-girl" class="selected" onclick="selectGender('GIRL')">Girl (Hair Bun)</button>
+      <button type="button" id="btn-boy" onclick="selectGender('BOY')">Boy (Short Hair)</button>
+    </div>
+
+    <label>3. Choose Study Path:</label>
+    <div class="btn-row">
+      <button type="button" id="btn-chodan" class="selected" onclick="selectPath('CHO_DAN')">Cho Dan Path</button>
+      <button type="button" id="btn-eedan" onclick="selectPath('EE_DAN')">Ee Dan Path</button>
+    </div>
+    <div class="path-desc" id="path-desc">
+      <strong>Cho Dan Path:</strong> General knowledge, 8 Key Concepts, Korean counting, directions, 5 Tenets, anatomy &amp; core Hyung move counts.
+    </div>
+
+    <button type="button" class="primary" onclick="startGame()">ENTER DOJO &amp; START</button>
+  </div>
+
+  <!-- QUIZ OVERLAY -->
+  <div id="quiz-panel" class="overlay hidden">
+    <div id="quiz-cat">Category</div>
+    <div id="quiz-prompt">Question text</div>
+    <div id="quiz-choices"></div>
+    <div id="feedback-banner" class="hidden"></div>
+  </div>
+
+  <!-- GAME OVER / VICTORY -->
+  <div id="gameover-panel" class="overlay hidden" style="text-align:center;">
+    <h2 id="go-title" style="color:var(--gold); margin:0 0 6px;">Training Complete!</h2>
+    <p id="go-stats" style="font-size:0.9rem; margin:0 0 12px;"></p>
+    <button type="button" class="primary" onclick="resetToSetup()">PLAY AGAIN</button>
+  </div>
+
+  <!-- ON-SCREEN TOUCH CONTROLS -->
+  <div id="dpad" class="hidden">
+    <div></div>
+    <button type="button" onpointerdown="keys.ArrowUp=true" onpointerup="keys.ArrowUp=false" onpointerleave="keys.ArrowUp=false">▲</button>
+    <div></div>
+    <button type="button" onpointerdown="keys.ArrowLeft=true" onpointerup="keys.ArrowLeft=false" onpointerleave="keys.ArrowLeft=false">◀</button>
+    <button type="button" onpointerdown="keys.ArrowDown=true" onpointerup="keys.ArrowDown=false" onpointerleave="keys.ArrowDown=false">▼</button>
+    <button type="button" onpointerdown="keys.ArrowRight=true" onpointerup="keys.ArrowRight=false" onpointerleave="keys.ArrowRight=false">▶</button>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. COMPLETE STUDY GUIDE QUESTION BANK
+// ==========================================
+const ALL_QUESTIONS = [
+  // --- CHO DAN PATH (tier 1) ---
+  { tier: 1, cat: "General Knowledge", q: "What does 'Tang Soo Do' translate to?", a: "Way of the Hand", c: ["Way of the Hand", "School of Martial Virtue", "Ten Hands"] },
+  { tier: 1, cat: "General Knowledge", q: "In Tang Soo Do, 'Tang' refers to:", a: "Chinese influence / Tang Dynasty", c: ["Chinese influence / Tang Dynasty", "Open Hand", "The path you choose"] },
+  { tier: 1, cat: "General Knowledge", q: "What does 'Moo Duk Kwan' mean?", a: "School of Martial Virtue", c: ["School of Martial Virtue", "Way of the Hand", "River flowing divided"] },
+  { tier: 1, cat: "Belts & Seasons", q: "Green Belt represents which season and meaning?", a: "Spring — Beginning of a new life", c: ["Spring — Beginning of a new life", "Winter — Purity", "Summer — Fire and Confidence"] },
+  { tier: 1, cat: "Belts & Seasons", q: "Red Belt represents which season and meaning?", a: "Summer — Fire and Confidence", c: ["Summer — Fire and Confidence", "Winter Sky — New Beginning", "Spring — Beginning of a new life"] },
+  { tier: 1, cat: "Belts & Seasons", q: "Black Belt represents which season and meaning?", a: "Winter Sky — New Beginning", c: ["Winter Sky — New Beginning", "Winter — Purity", "Summer — Fire and Confidence"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Courage (Brave Energy):", a: "Yong Gi", c: ["Yong Gi", "In Neh", "Kyum Son"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Concentration (Clean, Clear/One):", a: "Chung Shin Tong Il", c: ["Chung Shin Tong Il", "Chung Jik", "Wan Gup"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Endurance / Patience:", a: "In Neh", c: ["In Neh", "Yong Gi", "Shin Chook"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Honesty (Right, Straight):", a: "Chung Jik", c: ["Chung Jik", "Kyum Son", "Him Cho Chung"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Humility (Humble):", a: "Kyum Son", c: ["Kyum Son", "In Neh", "Yong Gi"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Control of Power:", a: "Him Cho Chung", c: ["Him Cho Chung", "Wan Gup", "Shin Chook"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Tension and Relaxation:", a: "Shin Chook", c: ["Shin Chook", "Wan Gup", "Chung Jik"] },
+  { tier: 1, cat: "8 Key Concepts", q: "Korean for Speed Control (Slow/Fast):", a: "Wan Gup", c: ["Wan Gup", "Him Cho Chung", "Yong Gi"] },
+  { tier: 1, cat: "5 Tenets", q: "Which is NOT one of the 5 Tenets of Tang Soo Do?", a: "Always finish what you start", c: ["Always finish what you start", "Honor of Friendship", "In Fighting Choose with Sense and Honor"] },
+  { tier: 1, cat: "Hyung Move Counts", q: "How many moves are in Ki Cho 1, 2, and 3?", a: "22 moves", c: ["22 moves", "24 moves", "27 moves"] },
+  { tier: 1, cat: "Hyung Move Counts", q: "How many moves are in Pyung Ahn 1?", a: "24 moves", c: ["24 moves", "22 moves", "31 moves"] },
+  { tier: 1, cat: "Hyung Move Counts", q: "How many moves are in Pyung Ahn 2 and Pyung Ahn 4?", a: "31 moves", c: ["31 moves", "29 moves", "30 moves"] },
+  { tier: 1, cat: "Hyung Move Counts", q: "How many moves are in Pyung Ahn 3 and Pyung Ahn 5?", a: "29 moves & 30 moves", c: ["29 moves & 30 moves", "24 moves & 27 moves", "31 moves & 32 moves"] },
+  { tier: 1, cat: "Terminology", q: "Korean for 'One Step Sparring' and 'Self Defense':", a: "Il So Sik Dae Ryun & Ho Sin Sul", c: ["Il So Sik Dae Ryun & Ho Sin Sul", "Shi Sun & Choong Shim", "Chun Jin & Hu Jin"] },
+  { tier: 1, cat: "Anatomy", q: "Korean for 'Solar Plexus' and 'Abdomen':", a: "Myung Chi & Dan Jun", c: ["Myung Chi & Dan Jun", "In Choong & Eema", "Pahl Koop & Moo Roop"] },
+  { tier: 1, cat: "Anatomy", q: "Korean for 'Between mouth and nose':", a: "In Choong", c: ["In Choong", "Ko Whan", "Bal Deung"] },
+  { tier: 1, cat: "Directions", q: "Korean for 'Right Side' and 'Left Side':", a: "Orin Jok & Wen Jok", c: ["Orin Jok & Wen Jok", "Ahp & Dwi", "Sang Dan & Ha Dan"] },
+  { tier: 1, cat: "Counting", q: "Korean cardinal numbers 1–5 (One through Five):", a: "Hana, Dool, Set, Net, Dasot", c: ["Hana, Dool, Set, Net, Dasot", "Il, Ee, Sam, Sa, O", "Yasot, Il Gop, Yodl, Ahop, Yohl"] },
+  { tier: 1, cat: "Counting", q: "Korean ordinal numbers 6th–10th:", a: "Yuk, Chil, Pahl, Ku, Ship", c: ["Yuk, Chil, Pahl, Ku, Ship", "Yasot, Il Gop, Yodl, Ahop, Yohl", "Il, Ee, Sam, Sa, O"] },
+
+  // --- EE DAN PATH ADDITIONS (tier 2) ---
+  { tier: 2, cat: "History", q: "When did Hwang Kee found Tang Soo Do in Korea?", a: "August 17, 1945", c: ["August 17, 1945", "November 11, 1975", "April 30, 1945"] },
+  { tier: 2, cat: "History", q: "When was Tang Soo Do brought to America (Orange belt added)?", a: "November 11, 1975", c: ["November 11, 1975", "August 17, 1945", "July 4, 1976"] },
+  { tier: 2, cat: "History", q: "What was the original name of Tang Soo Do?", a: "Soo Bahk Do", c: ["Soo Bahk Do", "Pal Che", "Neh Bo Jin"] },
+  { tier: 2, cat: "Philosophy", q: "What are the Five Elements of Training?", a: "Water, Wood, Metal, Fire, and Earth", c: ["Water, Wood, Metal, Fire, and Earth", "Heaven, Earth, Fire, Water, Air", "Wind, Stone, Fire, Ice, Metal"] },
+  { tier: 2, cat: "Korean Characters", q: "Which character represents a scale and means 'Balance'?", a: "Pyung", c: ["Pyung", "Moo", "Ahn"] },
+  { tier: 2, cat: "Korean Characters", q: "Which character means 'Confidence, Comfort and Security'?", a: "Ahn", c: ["Ahn", "Pyung", "Moo"] },
+  { tier: 2, cat: "Korean Characters", q: "'Moo' combines 'Sword/Spear' with what second meaning?", a: "Prevention / Not willing (to prevent war)", c: ["Prevention / Not willing (to prevent war)", "Victory in battle", "Balance and harmony"] },
+  { tier: 2, cat: "Philosophy", q: "What does 'Ryu Pa' literally translate to?", a: "A river flowing down divided", c: ["A river flowing down divided", "Ten hands of power", "School of martial virtue"] },
+  { tier: 2, cat: "Moo Duk Kwan Flag", q: "On the MDK Flag, what do the Gold Fist, 14 Leaves, and 6 Cherries represent?", a: "Honor/Valor, 14 Korean Provinces, 6 Continents", c: ["Honor/Valor, 14 Korean Provinces, 6 Continents", "Strength, 14 Founders, 6 Belts", "Virtue, 14 Forms, 6 Concepts"] },
+  { tier: 2, cat: "Korean Flag", q: "What is the Korean Flag called, and what do its red & blue halves represent?", a: "Taegeuki — Yang (Red) & Eum (Blue)", c: ["Taegeuki — Yang (Red) & Eum (Blue)", "Ryu Pa — Fire & Water", "Soo Bahk — Heaven & Earth"] },
+  { tier: 2, cat: "Biomechanics", q: "How does Offensive Hip (Huri) move during preparation and execution?", a: "Turns outward on prep, closes (pushes) on strike", c: ["Turns outward on prep, closes (pushes) on strike", "Turns inward on prep, opens on strike", "Stays square throughout"] },
+  { tier: 2, cat: "Biomechanics", q: "How much stronger is a jumping attack than a grounded attack, and how many punches per minute are required?", a: "2.1x stronger & 120 punches in 1 minute", c: ["2.1x stronger & 120 punches in 1 minute", "1.5x stronger & 100 punches in 1 minute", "3.0x stronger & 60 punches in 1 minute"] },
+  { tier: 2, cat: "7 Dynamic Factors", q: "Which list includes the Seven Dynamic Factors of Movement?", a: "Weight, Speed, Distance, Inertia, Streamlined Technique, Length of Reach, Energy", c: ["Weight, Speed, Distance, Inertia, Streamlined Technique, Length of Reach, Energy", "Courage, Concentration, Endurance, Honesty, Humility, Power, Speed", "Water, Wood, Metal, Fire, Earth, Heaven, Balance"] },
+  { tier: 2, cat: "Hyung Deep Dive", q: "Who created the Pyung Ahn Hyungs and which animal represents them?", a: "Okinawan Master Anko Itosu (Master Idos) — Tortoise", c: ["Okinawan Master Anko Itosu (Master Idos) — Tortoise", "Grandmaster Hwang Kee — Cobra", "Master Krantz — Crane"] },
+  { tier: 2, cat: "Hyung Deep Dive", q: "Bassai Dai's original name, translation, and animal:", a: "Pal Che — 'Fast Choice of Select Moves' — Cobra", c: ["Pal Che — 'Fast Choice of Select Moves' — Cobra", "Neh Bo Jin — 'Forward in-stepping' — Iron Horse", "Ro Hai — 'Vision of a crane' — Crane"] },
+  { tier: 2, cat: "Hyung Deep Dive", q: "Sip Soo means '10 hands' (27 moves). What animal represents it?", a: "Bear", c: ["Bear", "Crane", "Tortoise"] },
+  { tier: 2, cat: "Hyung Deep Dive", q: "Nai Han Ji Cho Dan (original name Neh Bo Jin) represents which animal?", a: "Iron Horse", c: ["Iron Horse", "Bear", "Cobra"] },
+  { tier: 2, cat: "Hyung Deep Dive", q: "Jin Do translates to 'Advance and Retreat' and is represented by:", a: "Crane", c: ["Crane", "Cobra", "Bear"] },
+  { tier: 2, cat: "10 Articles of Faith", q: "What are Articles #8, #9, and #10 of the 10 Articles of Faith?", a: "Kill only in justice with honor; Never retreat; Always finish what you start", c: ["Kill only in justice with honor; Never retreat; Always finish what you start", "Loyalty to country; Obedience to parents; Honor of friendship", "Be faithful to teacher; Respect elders; Love spouse"] }
+];
+
+const SPRINT_FORMS = [
+  { name: "Bassai Dai", zone: "FIRE" },
+  { name: "Pyung Ahn 1–5", zone: "FIRE" },
+  { name: "Ki Cho 1–3", zone: "FIRE" },
+  { name: "Jin Do", zone: "FIRE" },
+  { name: "Ro Hai", zone: "FIRE" },
+  { name: "Sip Soo", zone: "WATER" },
+  { name: "Nai Han Ji", zone: "WATER" },
+  { name: "Sei San", zone: "WATER" },
+  { name: "Chil Sung", zone: "BOTH" }
+];
+
+// ==========================================
+// 2. RETRO 8-BIT AUDIO (WEB AUDIO API)
+// ==========================================
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, duration, type = "square", delay = 0) {
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+  gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime + delay);
+  osc.stop(audioCtx.currentTime + delay + duration);
+}
+function sfxCorrect() { playTone(523.25, 0.1); playTone(659.25, 0.15, "square", 0.09); }
+function sfxPromote() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.14, "square", i * 0.09)); }
+function sfxWrong() { playTone(190, 0.2, "sawtooth"); playTone(145, 0.25, "sawtooth", 0.15); }
+function sfxSprint() { playTone(440, 0.08); playTone(587, 0.12, "square", 0.08); }
+
+// ==========================================
+// 3. GAME STATE & NO-REPEAT SHUFFLED DECK
+// ==========================================
+let config = { name: "Student", gender: "GIRL", path: "CHO_DAN" };
+let state = {
+  mode: "SETUP", // SETUP, EXPLORE, QUIZ, SPRINT, GAMEOVER
+  score: 0,
+  lives: 3,
+  streak: 0,
+  orbsCollected: 0,
+  rankIdx: 0,
+  deck: [],
+  recent: [],
+  currentQ: null,
+  sprintForm: null,
+  sprintDeadline: 0
+};
+
+const RANK_LABELS = {
+  CHO_DAN: ["CHO DAN PREP", "STRIPE 1", "STRIPE 2", "STRIPE 3", "CHO DAN READY"],
+  EE_DAN: ["EE DAN PREP", "PRETEST 1", "PRETEST 2", "ESSAY & FEES", "EE DAN READY"]
+};
+const BELT_HEX = ["#ffffff", "#f97316", "#22c55e", "#ef4444", "#1d4ed8"];
+
+const player = { x: 240, y: 170, speed: 2.7 };
+let orbs = [];
+const keys = {};
+
+window.addEventListener("keydown", e => { keys[e.key] = true; });
+window.addEventListener("keyup", e => { keys[e.key] = false; });
+
+function selectGender(g) {
+  config.gender = g;
+  document.getElementById("btn-girl").classList.toggle("selected", g === "GIRL");
+  document.getElementById("btn-boy").classList.toggle("selected", g === "BOY");
+}
+
+function selectPath(p) {
+  config.path = p;
+  document.getElementById("btn-chodan").classList.toggle("selected", p === "CHO_DAN");
+  document.getElementById("btn-eedan").classList.toggle("selected", p === "EE_DAN");
+  document.getElementById("path-desc").innerHTML = p === "CHO_DAN"
+    ? "<strong>Cho Dan Path:</strong> General knowledge, 8 Key Concepts, Korean counting, directions, 5 Tenets, anatomy &amp; core Hyung move counts."
+    : "<strong>Ee Dan Path:</strong> All Cho Dan topics + TSD history dates, Ryu Pa, Moo Duk Kwan flag, Korean characters, 10 Articles of Faith, &amp; Weh Gung / Neh Gung corner sprints!";
+}
+
+function refillDeck() {
+  const maxTier = config.path === "CHO_DAN" ? 1 : 2;
+  const pool = ALL_QUESTIONS.filter(q => q.tier <= maxTier);
+  state.deck = [...pool];
+  for (let i = state.deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+  }
+}
+
+function drawNextQuestion() {
+  if (state.deck.length === 0) refillDeck();
+  let candidate = state.deck.pop();
+  if (state.recent.length > 0 && state.recent[state.recent.length - 1] === candidate.q && state.deck.length > 0) {
+    const swap = state.deck.pop();
+    state.deck.push(candidate);
+    candidate = swap;
+  }
+  state.recent.push(candidate.q);
+  if (state.recent.length > 6) state.recent.shift();
+  return candidate;
+}
+
+function spawnOrb() {
+  orbs.push({
+    x: 65 + Math.random() * 350,
+    y: 75 + Math.random() * 170,
+    pulse: Math.random() * Math.PI * 2
+  });
+}
+
+function updateHUD() {
+  document.getElementById("hud-player").textContent = config.name;
+  document.getElementById("hud-rank").textContent = RANK_LABELS[config.path][state.rankIdx];
+  document.getElementById("hud-score").textContent = state.score;
+  document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, state.lives)) || "0";
+}
+
+function startGame() {
+  const rawName = document.getElementById("name-input").value.trim();
+  config.name = rawName || "Student";
+  state = {
+    mode: "EXPLORE",
+    score: 0,
+    lives: 3,
+    streak: 0,
+    orbsCollected: 0,
+    rankIdx: 0,
+    deck: [],
+    recent: [],
+    currentQ: null,
+    sprintForm: null,
+    sprintDeadline: 0
+  };
+  refillDeck();
+  orbs = [];
+  for (let i = 0; i < 3; i++) spawnOrb();
+  player.x = 240;
+  player.y = 170;
+
+  document.getElementById("setup-panel").classList.add("hidden");
+  document.getElementById("gameover-panel").classList.add("hidden");
+  document.getElementById("dpad").classList.remove("hidden");
+  updateHUD();
+}
+
+function resetToSetup() {
+  state.mode = "SETUP";
+  document.getElementById("gameover-panel").classList.add("hidden");
+  document.getElementById("quiz-panel").classList.add("hidden");
+  document.getElementById("dpad").classList.add("hidden");
+  document.getElementById("setup-panel").classList.remove("hidden");
+}
+
+// ==========================================
+// 4. QUIZ & SPRINT LOGIC
+// ==========================================
+function openQuiz() {
+  state.mode = "QUIZ";
+  const q = drawNextQuestion();
+  state.currentQ = q;
+
+  const shuffled = [...q.c];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  document.getElementById("quiz-cat").textContent = q.cat;
+  document.getElementById("quiz-prompt").textContent = q.q;
+  const box = document.getElementById("quiz-choices");
+  box.innerHTML = "";
+  document.getElementById("feedback-banner").classList.add("hidden");
+
+  shuffled.forEach(choiceText => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = choiceText;
+    btn.onclick = () => submitAnswer(choiceText);
+    box.appendChild(btn);
+  });
+
+  document.getElementById("quiz-panel").classList.remove("hidden");
+}
+
+function submitAnswer(picked) {
+  if (state.mode !== "QUIZ") return;
+  const q = state.currentQ;
+  const banner = document.getElementById("feedback-banner");
+  banner.classList.remove("hidden");
+
+  // Disable buttons while showing result
+  document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+
+  if (picked === q.a) {
+    sfxCorrect();
+    state.score += 100;
+    state.streak += 1;
+    const promoted = checkPromotion();
+    banner.style.background = "#14532d";
+    banner.style.color = "#bbf7d0";
+    banner.textContent = promoted
+      ? `TANG SOO! Belt Rank Up: ${RANK_LABELS[config.path][state.rankIdx]}!`
+      : (state.streak >= 3 ? `KI BLAST! ${state.streak}x Streak! +100` : "Correct! +100 pts");
+  } else {
+    sfxWrong();
+    state.streak = 0;
+    state.lives -= 1;
+    // Requeue missed question near the middle of the deck
+    const insertPos = Math.max(0, state.deck.length - 3);
+    state.deck.splice(insertPos, 0, q);
+    banner.style.background = "#7f1d1d";
+    banner.style.color = "#fecaca";
+    banner.textContent = `Not quite! Correct: ${q.a}`;
+  }
+
+  updateHUD();
+
+  setTimeout(() => {
+    document.getElementById("quiz-panel").classList.add("hidden");
+    if (state.lives <= 0) {
+      endGame(false);
+    } else {
+      spawnOrb();
+      state.mode = "EXPLORE";
+    }
+  }, 1350);
+}
+
+function checkPromotion() {
+  const newIdx = Math.min(Math.floor(state.score / 400), 4);
+  if (newIdx > state.rankIdx) {
+    state.rankIdx = newIdx;
+    sfxPromote();
+    return true;
+  }
+  return false;
+}
+
+function startCornerSprint() {
+  state.mode = "SPRINT";
+  state.sprintForm = SPRINT_FORMS[Math.floor(Math.random() * SPRINT_FORMS.length)];
+  state.sprintDeadline = performance.now() + 5500;
+  sfxSprint();
+}
+
+function endGame(won) {
+  state.mode = "GAMEOVER";
+  document.getElementById("dpad").classList.add("hidden");
+  document.getElementById("go-title").textContent = won
+    ? `Mastery Achieved, ${config.name}!`
+    : `Keep Training, ${config.name}!`;
+  document.getElementById("go-stats").textContent =
+    `Final Score: ${state.score} | Rank Reached: ${RANK_LABELS[config.path][state.rankIdx]}`;
+  document.getElementById("gameover-panel").classList.remove("hidden");
+}
+
+// ==========================================
+// 5. CANVAS RENDERING & GAME LOOP
+// ==========================================
+const canvas = document.getElementById("dojo");
+const ctx = canvas.getContext("2d");
+
+function drawDojo() {
+  // Wood mat background
+  ctx.fillStyle = "#d9a773";
+  ctx.fillRect(0, 0, 480, 320);
+
+  // Outer dojo border
+  ctx.strokeStyle = "#1e3a8a";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, 474, 314);
+
+  // Center Litchfield TSD inspired Taegeuk emblem watermark
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.beginPath();
+  ctx.arc(240, 160, 62, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#3b82f6";
+  ctx.stroke();
+
+  // Red top half / Blue bottom half Taegeuk
+  ctx.beginPath();
+  ctx.arc(240, 160, 34, Math.PI, 0);
+  ctx.fillStyle = "#e63946";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(240, 160, 34, 0, Math.PI);
+  ctx.fillStyle = "#1d4ed8";
+  ctx.fill();
+  ctx.restore();
+
+  // Corner Sprint Zones (visible in Ee Dan mode)
+  if (config.path === "EE_DAN") {
+    // Top-Left: FIRE (Weh Gung)
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(8, 8, 115, 44);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px Courier New";
+    ctx.fillText("FIRE (Weh Gung)", 13, 27);
+    ctx.font = "10px Courier New";
+    ctx.fillText("External Power", 13, 42);
+
+    // Top-Right: WATER (Neh Gung)
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(357, 8, 115, 44);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px Courier New";
+    ctx.fillText("WATER (Neh Gung)", 361, 27);
+    ctx.font = "10px Courier New";
+    ctx.fillText("Internal Power", 361, 42);
+
+    // Bottom-Center: BOTH (Chil Sung)
+    ctx.fillStyle = "#15803d";
+    ctx.fillRect(175, 272, 130, 40);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 12px Courier New";
+    ctx.fillText("BOTH (Chil Sung)", 184, 290);
+    ctx.font = "10px Courier New";
+    ctx.fillText("Fire + Water", 202, 304);
+  }
+}
+
+function drawPlayer() {
+  const x = Math.round(player.x);
+  const y = Math.round(player.y);
+  const belt = BELT_HEX[state.rankIdx];
+
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 18, 11, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hair & Head
+  ctx.fillStyle = "#1e1b18";
+  if (config.gender === "GIRL") {
+    ctx.fillRect(x - 5, y - 22, 10, 5); // Bun
+    ctx.fillRect(x - 9, y - 18, 18, 12); // Longer hair framing head
+  } else {
+    ctx.fillRect(x - 8, y - 19, 16, 6); // Short crop
+  }
+  ctx.fillStyle = "#fed7aa";
+  ctx.fillRect(x - 7, y - 15, 14, 10);
+
+  // White Do Bok Top
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x - 10, y - 5, 20, 12);
+  // Black V-neck collar
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 4, y - 5);
+  ctx.lineTo(x, y + 1);
+  ctx.lineTo(x + 4, y - 5);
+  ctx.stroke();
+
+  // Dynamic Belt
+  ctx.fillStyle = belt;
+  ctx.fillRect(x - 10, y + 5, 20, 3);
+  ctx.fillRect(x - 4, y + 8, 3, 6);
+  ctx.fillRect(x + 1, y + 8, 3, 6);
+
+  // White Pants
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillRect(x - 9, y + 8, 7, 9);
+  ctx.fillRect(x + 2, y + 8, 7, 9);
+
+  // Name tag above head
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 11px Courier New";
+  ctx.textAlign = "center";
+  ctx.fillText(config.name, x, y - 26);
+  ctx.textAlign = "left";
+}
+
+function drawOrbs() {
+  orbs.forEach(o => {
+    o.pulse += 0.08;
+    const r = 9 + Math.sin(o.pulse) * 2;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#b45309";
+    ctx.stroke();
+
+    ctx.fillStyle = "#78350f";
+    ctx.font = "bold 11px Courier New";
+    ctx.textAlign = "center";
+    ctx.fillText("武", o.x, o.y + 4);
+    ctx.textAlign = "left";
+  });
+}
+
+function drawSprintBanner() {
+  if (state.mode !== "SPRINT" || !state.sprintForm) return;
+  const remaining = Math.max(0, ((state.sprintDeadline - performance.now()) / 1000)).toFixed(1);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+  ctx.fillRect(95, 125, 290, 62);
+  ctx.strokeStyle = "#ffd447";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(95, 125, 290, 62);
+
+  ctx.fillStyle = "#ffd447";
+  ctx.font = "bold 13px Courier New";
+  ctx.textAlign = "center";
+  ctx.fillText(`SPRINT TO ZONE: ${state.sprintForm.name}`, 240, 148);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "12px Courier New";
+  ctx.fillText(`Time Left: ${remaining}s`, 240, 170);
+  ctx.textAlign = "left";
+}
+
+function update() {
+  if (state.mode === "EXPLORE" || state.mode === "SPRINT") {
+    let dx = 0, dy = 0;
+    if (keys["ArrowLeft"] || keys["a"] || keys["A"]) dx -= 1;
+    if (keys["ArrowRight"] || keys["d"] || keys["D"]) dx += 1;
+    if (keys["ArrowUp"] || keys["w"] || keys["W"]) dy -= 1;
+    if (keys["ArrowDown"] || keys["s"] || keys["S"]) dy += 1;
+
+    if (dx !== 0 && dy !== 0) { dx *= 0.707; dy *= 0.707; }
+    player.x = Math.max(20, Math.min(460, player.x + dx * player.speed));
+    player.y = Math.max(32, Math.min(298, player.y + dy * player.speed));
+  }
+
+  if (state.mode === "EXPLORE") {
+    for (let i = orbs.length - 1; i >= 0; i--) {
+      const o = orbs[i];
+      if (Math.hypot(player.x - o.x, player.y - o.y) < 22) {
+        orbs.splice(i, 1);
+        state.orbsCollected += 1;
+        if (config.path === "EE_DAN" && state.orbsCollected % 4 === 0) {
+          startCornerSprint();
+        } else {
+          openQuiz();
+        }
+        break;
+      }
+    }
+  } else if (state.mode === "SPRINT" && state.sprintForm) {
+    const inFire = player.x < 123 && player.y < 52;
+    const inWater = player.x > 357 && player.y < 52;
+    const inBoth = player.x > 175 && player.x < 305 && player.y > 272;
+
+    const success = (state.sprintForm.zone === "FIRE" && inFire) ||
+                    (state.sprintForm.zone === "WATER" && inWater) ||
+                    (state.sprintForm.zone === "BOTH" && inBoth);
+
+    if (success) {
+      sfxCorrect();
+      state.score += 150;
+      checkPromotion();
+      updateHUD();
+      state.mode = "EXPLORE";
+      state.sprintForm = null;
+      spawnOrb();
+    } else if (performance.now() > state.sprintDeadline) {
+      sfxWrong();
+      state.lives -= 1;
+      updateHUD();
+      alert(`Time's up! ${state.sprintForm.name} belongs to ${state.sprintForm.zone}.`);
+      state.sprintForm = null;
+      if (state.lives <= 0) {
+        endGame(false);
+      } else {
+        state.mode = "EXPLORE";
+        spawnOrb();
+      }
+    }
+  }
+}
+
+function loop() {
+  update();
+  drawDojo();
+  drawOrbs();
+  drawPlayer();
+  drawSprintBanner();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>

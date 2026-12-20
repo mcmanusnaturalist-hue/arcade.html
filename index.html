@@ -133,7 +133,6 @@
     font-weight: bold;
     text-align: center;
   }
-  /* Study Debrief & Leaderboard */
   .debrief-box {
     text-align: left;
     background: #070a14;
@@ -157,7 +156,6 @@
     text-align: left;
   }
   table.lb-table th { color: var(--gold); }
-  /* Touch Controls */
   #controls-bar {
     display: flex;
     justify-content: space-between;
@@ -201,7 +199,6 @@
 
   <canvas id="world" width="480" height="320"></canvas>
 
-  <!-- START SETUP -->
   <div id="setup-panel" class="overlay">
     <label for="name-input">1. Martial Artist Name:</label>
     <input type="text" id="name-input" maxlength="16" placeholder="Enter your name..." />
@@ -225,7 +222,6 @@
     <button type="button" class="secondary" onclick="toggleLeaderboardModal(true)">VIEW TOP 10 HIGH SCORES</button>
   </div>
 
-  <!-- LEADERBOARD MODAL -->
   <div id="lb-panel" class="overlay hidden">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <strong style="color:var(--gold); font-size:0.9rem;">LITCHFIELD DOJO TOP 10 SCORES</strong>
@@ -234,7 +230,6 @@
     <div id="lb-modal-body" class="debrief-box"></div>
   </div>
 
-  <!-- NPC / GUARDIAN DIALOG & QUIZ -->
   <div id="dialog-panel" class="overlay hidden">
     <div id="dialog-speaker">Head Instructor</div>
     <div id="dialog-text">Tang Soo!</div>
@@ -242,7 +237,6 @@
     <div id="feedback-banner" class="hidden"></div>
   </div>
 
-  <!-- END SCREEN WITH STUDY DEBRIEF & LEADERBOARD -->
   <div id="gameover-panel" class="overlay hidden" style="text-align:center;">
     <h2 id="go-title" style="color:var(--gold); margin:0 0 4px; font-size:1.02rem;">Quest Complete!</h2>
     <p id="go-stats" style="font-size:0.84rem; margin:0 0 8px;"></p>
@@ -257,7 +251,6 @@
     <button type="button" class="primary" onclick="resetToSetup()">NEW RUN / CHANGE PLAYER</button>
   </div>
 
-  <!-- TOUCH / ACTION CONTROLS -->
   <div id="controls-bar" class="hidden">
     <div id="dpad">
       <div></div>
@@ -272,9 +265,6 @@
 </div>
 
 <script>
-// ==========================================
-// 1. STUDY GUIDE QUESTION BANK (CHO DAN + EE DAN STACK)
-// ==========================================
 const STUDY_TIPS = {
   "General & Terminology": "Review core translations: Tang Soo Do ('Way of the Hand'), Moo Duk Kwan ('School of Martial Virtue'), and belt seasons.",
   "8 Key Concepts": "Drill all 8 Korean terms: Yong Gi, Chung Shin Tong Il, In Neh, Chung Jik, Kyum Son, Him Cho Chung, Shin Chook, Wan Gup.",
@@ -288,7 +278,6 @@ const STUDY_TIPS = {
 };
 
 const QUESTIONS = [
-  // --- TIER 1: CHO DAN CORE ---
   { tier: 1, tag: "BASICS", cat: "General & Terminology", q: "What does 'Tang Soo Do' translate to?", a: "Way of the Hand", c: ["Way of the Hand", "School of Martial Virtue", "Ten Hands"] },
   { tier: 1, tag: "BASICS", cat: "General & Terminology", q: "In Tang Soo Do, 'Tang' refers to:", a: "Chinese influence / Tang Dynasty", c: ["Chinese influence / Tang Dynasty", "Open Hand", "The path you choose"] },
   { tier: 1, tag: "BASICS", cat: "General & Terminology", q: "What does 'Moo Duk Kwan' mean?", a: "School of Martial Virtue", c: ["School of Martial Virtue", "Way of the Hand", "River flowing divided"] },
@@ -304,13 +293,9 @@ const QUESTIONS = [
   { tier: 1, tag: "BASICS", cat: "5 Tenets & Etiquette", q: "When an instructor gives a command or feedback on the mat, how do you respond?", a: "Yes Sir! / Yes Ma'am!", c: ["Yes Sir! / Yes Ma'am!", "Got it!", "Okay, sure!"] },
   { tier: 1, tag: "BASICS", cat: "Counting & Anatomy", q: "Korean for 'Solar Plexus', 'Abdomen', and 'Between mouth & nose':", a: "Myung Chi, Dan Jun, In Choong", c: ["Myung Chi, Dan Jun, In Choong", "Orin Jok, Wen Jok, Shi Sun", "Pahl Koop, Moo Roop, Chu Mok"] },
   { tier: 1, tag: "BASICS", cat: "Counting & Anatomy", q: "Korean numbers 1–5 and ordinal 6th–10th:", a: "Hana–Dasot & Yuk, Chil, Pahl, Ku, Ship", c: ["Hana–Dasot & Yuk, Chil, Pahl, Ku, Ship", "Il–O & Yasot–Yohl", "Sa–Ship & Hana–Net"] },
-
-  // --- TORTOISE GUARDIAN (Pyung Ahn & Ki Cho) ---
   { tier: 1, tag: "TORTOISE", cat: "Hyung Move Counts", q: "How many moves are in Ki Cho Il Bu, Ee Bu, and Sam Bu?", a: "22 moves each", c: ["22 moves each", "24 moves each", "27 moves each"] },
   { tier: 1, tag: "TORTOISE", cat: "Hyung Move Counts", q: "Who created the Pyung Ahn Hyungs (represented by the Tortoise)?", a: "Okinawan Master Anko Itosu (Master Idos)", c: ["Okinawan Master Anko Itosu (Master Idos)", "Grandmaster Hwang Kee", "Master Funakoshi"] },
   { tier: 1, tag: "TORTOISE", cat: "Hyung Move Counts", q: "How many moves are in Pyung Ahn 1, 2, 3, 4, and 5 in order?", a: "24, 31, 29, 31, 30", c: ["24, 31, 29, 31, 30", "22, 24, 27, 29, 30", "24, 30, 29, 31, 32"] },
-
-  // --- TIER 2: EE DAN LAYER (History, Symbols, Weh/Neh Gung, Biomechanics) ---
   { tier: 2, tag: "RIVER", cat: "History & Ryu Pa", q: "When did Hwang Kee found Tang Soo Do, and when did it reach America?", a: "Aug 17, 1945 (Korea) & Nov 11, 1975 (USA)", c: ["Aug 17, 1945 (Korea) & Nov 11, 1975 (USA)", "Nov 11, 1945 & Aug 17, 1975", "July 4, 1945 & May 5, 1976"] },
   { tier: 2, tag: "RIVER", cat: "History & Ryu Pa", q: "What was the original name of Tang Soo Do?", a: "Soo Bahk Do", c: ["Soo Bahk Do", "Pal Che", "Neh Bo Jin"] },
   { tier: 2, tag: "RIVER", cat: "History & Ryu Pa", q: "What does 'Ryu Pa' literally translate to?", a: "A river flowing down divided", c: ["A river flowing down divided", "Ten hands of power", "School of martial virtue"] },
@@ -319,30 +304,31 @@ const QUESTIONS = [
   { tier: 2, tag: "RIVER", cat: "Flags & Korean Characters", q: "On the MDK Flag, 14 Leaves & 6 Cherries represent; Korean Flag is called:", a: "14 Korean Provinces, 6 Continents; Taegeuki", c: ["14 Korean Provinces, 6 Continents; Taegeuki", "14 Forms, 6 Belts; Ryu Pa", "14 Founders, 6 Tenets; Soo Bahk"] },
   { tier: 2, tag: "RIVER", cat: "Biomechanics & Articles", q: "Jumping attack power multiplier, punches/min goal, and Article #10:", a: "2.1x stronger, 120 punches/min, Always finish what you start", c: ["2.1x stronger, 120 punches/min, Always finish what you start", "1.5x stronger, 100 punches/min, Never retreat", "3.0x stronger, 90 punches/min, Honor friendship"] },
   { tier: 2, tag: "RIVER", cat: "Biomechanics & Articles", q: "What generates primary striking power in Tang Soo Do stances & blocks?", a: "Proper hip rotation and grounding", c: ["Proper hip rotation and grounding", "Arm tension alone", "Leaning forward past the front knee"] },
-
-  // --- COBRA GUARDIAN (Bassai / Weh Gung) ---
   { tier: 1, tag: "COBRA", cat: "Hyung Move Counts", q: "Bassai Dai's original name and translation:", a: "Pal Che — 'Fast Choice of Select Moves'", c: ["Pal Che — 'Fast Choice of Select Moves'", "Neh Bo Jin — 'Forward in-stepping'", "Ro Hai — 'Vision of a crane'"] },
   { tier: 2, tag: "COBRA", cat: "Weh Gung & Neh Gung", q: "Weh Gung (External Power) is represented by what element & includes:", a: "Fire (Hwa Gi) — Ki Cho, Pyung Ahn, Bassai, Jin Do, Ro Hai", c: ["Fire (Hwa Gi) — Ki Cho, Pyung Ahn, Bassai, Jin Do, Ro Hai", "Water (Soo Gi) — Nai Han Ji, Sip Soo, Sei San", "Metal — Chil Sung only"] },
-
-  // --- BEAR GUARDIAN (Sip Soo / Neh Gung) ---
   { tier: 1, tag: "BEAR", cat: "Hyung Move Counts", q: "Sip Soo is represented by the Bear. What does it mean & how many moves?", a: "'10 hands' — 27 moves", c: ["'10 hands' — 27 moves", "'Advance and Retreat' — 24 moves", "'Iron Horse' — 30 moves"] },
   { tier: 2, tag: "BEAR", cat: "Weh Gung & Neh Gung", q: "Neh Gung (Internal Power) is represented by what element & which forms classify as BOTH Weh & Neh Gung?", a: "Water (Soo Gi); Chil Sung Forms classify as BOTH", c: ["Water (Soo Gi); Chil Sung Forms classify as BOTH", "Fire (Hwa Gi); Ki Cho Forms", "Earth; Bassai Dai"] }
 ];
 
-// ==========================================
-// 2. 8-BIT AUDIO SYNTH (BGM + BOSS THEME + SFX)
-// ==========================================
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
 let bgmEnabled = true;
 let bgmTimer = null;
 let bgmStep = 0;
+
+function ensureAudio() {
+  if (!AudioCtx) return null;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
 
 const OVERWORLD_MELODY = [293.66, 0, 329.63, 392.00, 440.00, 0, 392.00, 329.63, 293.66, 0, 220.00, 293.66, 329.63, 0, 293.66, 0];
 const OVERWORLD_BASS   = [146.83, 0, 146.83, 0, 196.00, 0, 196.00, 0, 146.83, 0, 110.00, 0, 146.83, 0, 146.83, 0];
 const BOSS_MELODY      = [220.00, 261.63, 329.63, 261.63, 246.94, 293.66, 349.23, 293.66, 220.00, 261.63, 329.63, 440.00, 392.00, 349.23, 329.63, 293.66];
 
 function playTone(freq, dur, type = "square", delay = 0, vol = 0.055) {
-  if (!freq || audioCtx.state === "suspended") return;
+  if (!freq || !audioCtx || audioCtx.state !== "running") return;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
@@ -358,7 +344,7 @@ function playTone(freq, dur, type = "square", delay = 0, vol = 0.055) {
 function startBGM() {
   if (bgmTimer) return;
   bgmTimer = setInterval(() => {
-    if (!bgmEnabled || state.mode === "SETUP" || state.mode === "GAMEOVER" || audioCtx.state !== "running") return;
+    if (!bgmEnabled || state.mode === "SETUP" || state.mode === "GAMEOVER" || !audioCtx || audioCtx.state !== "running") return;
     const isBoss = state.mode === "DIALOG" && state.activeEntity && state.activeEntity.type === "BOSS";
     if (isBoss) {
       const n = BOSS_MELODY[bgmStep % BOSS_MELODY.length];
@@ -376,7 +362,7 @@ function startBGM() {
 
 function toggleBGM() {
   bgmEnabled = !bgmEnabled;
-  if (audioCtx.state === "suspended") audioCtx.resume();
+  ensureAudio();
   document.getElementById("bgm-btn").textContent = bgmEnabled ? "BGM: ON" : "BGM: OFF";
 }
 
@@ -386,9 +372,6 @@ function sfxEtiquette() { [587, 784, 987].forEach((f, i) => playTone(f, 0.1, "tr
 function sfxBossClear() { [440, 554, 659, 880].forEach((f, i) => playTone(f, 0.14, "square", i * 0.09, 0.06)); }
 function sfxHurt() { playTone(175, 0.18, "sawtooth", 0, 0.06); playTone(125, 0.22, "sawtooth", 0.13, 0.06); }
 
-// ==========================================
-// 3. OVERWORLD MAP, HAZARDS & GENERIC NPCs
-// ==========================================
 const WORLD_W = 1440;
 const WORLD_H = 960;
 const VIEW_W = 480;
@@ -435,33 +418,26 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => { keys[e.key] = false; });
 
-// Solid terrain walls
 const SOLIDS = [
   { x: 0, y: 0, w: 1440, h: 24 },
   { x: 0, y: 936, w: 1440, h: 24 },
   { x: 0, y: 0, w: 24, h: 960 },
   { x: 1416, y: 0, w: 24, h: 960 },
-  // Dojo walls in Center
   { x: 610, y: 340, w: 220, h: 24 },
   { x: 610, y: 340, w: 24, h: 120 },
   { x: 806, y: 340, w: 24, h: 120 },
-  // Northern Temple Mountain Wall with center pass
   { x: 24, y: 230, w: 620, h: 28 },
   { x: 796, y: 230, w: 620, h: 28 }
 ];
 
-// River of Ryu Pa water hazard segments (non-bridge sections)
 const RIVER_HAZARDS = [
   { x: 1030, y: 24, w: 55, h: 250 },
   { x: 1030, y: 365, w: 55, h: 280 },
   { x: 1030, y: 735, w: 55, h: 205 }
 ];
 
-// Patrolling hazards (Bo Staffs & Sparring Pads)
 let hazards = [];
-// Temple timed floor traps
 let floorTraps = [];
-// NPCs, Scrolls & Hyung Animal Guardians
 let entities = [];
 
 function buildWorld() {
@@ -478,56 +454,21 @@ function buildWorld() {
   ];
 
   entities = [
-    // Generic NPCs (No real names)
-    {
-      id: "head_instructor", type: "NPC", role: "INSTRUCTOR",
-      name: "Head Instructor", honorific: "Yes Sir!",
-      x: 720, y: 405, belt: "#111827", uniform: "#1e293b",
-      dialog: "Tang Soo! Study the Scroll Pedestals across Litchfield and defeat the Tortoise, Cobra & Bear Guardians. Show proper mat respect before heading out!"
-    },
-    {
-      id: "senior_bb", type: "NPC", role: "INSTRUCTOR",
-      name: "Senior Black Belt", honorific: "Yes Ma'am!",
-      x: 720, y: 270, belt: "#111827", uniform: "#ffffff",
-      dialog: "Beyond this gate lies the Temple of Fire (Weh Gung) and Water (Neh Gung). Watch the floor traps and honor your training!"
-    },
-    {
-      id: "swat_student", type: "NPC", role: "SWAT",
-      name: "SWAT Student", honorific: "Yes Sir!",
-      x: 265, y: 430, belt: "#ef4444", uniform: "#ffffff",
-      dialog: "Welcome to the Bamboo Grove! Answer a warm-up check with proper etiquette for +75 bonus XP!"
-    },
-
-    // Scroll Pedestals
+    { id: "head_instructor", type: "NPC", role: "INSTRUCTOR", name: "Head Instructor", honorific: "Yes Sir!", x: 720, y: 405, belt: "#111827", uniform: "#1e293b", dialog: "Tang Soo! Study the Scroll Pedestals across Litchfield and defeat the Tortoise, Cobra & Bear Guardians. Show proper mat respect before heading out!" },
+    { id: "senior_bb", type: "NPC", role: "INSTRUCTOR", name: "Senior Black Belt", honorific: "Yes Ma'am!", x: 720, y: 270, belt: "#111827", uniform: "#ffffff", dialog: "Beyond this gate lies the Temple of Fire (Weh Gung) and Water (Neh Gung). Watch the floor traps and honor your training!" },
+    { id: "swat_student", type: "NPC", role: "SWAT", name: "SWAT Student", honorific: "Yes Sir!", x: 265, y: 430, belt: "#ef4444", uniform: "#ffffff", dialog: "Welcome to the Bamboo Grove! Answer a warm-up check with proper etiquette for +75 bonus XP!" },
     { id: "s1", type: "SCROLL", name: "Dojo Scroll: Concepts & Basics", tag: "BASICS", x: 545, y: 465, solved: 0 },
     { id: "s2", type: "SCROLL", name: "Bamboo Scroll: Tenets & Counting", tag: "BASICS", x: 185, y: 430, solved: 0 },
     { id: "s3", type: "SCROLL", name: "Courtyard Scroll: Anatomy & Belts", tag: "BASICS", x: 460, y: 785, solved: 0 },
     { id: "s4", type: "SCROLL", name: "Ryu Pa River Scroll", tag: "RIVER", x: 1220, y: 315, solved: 0 },
     { id: "s5", type: "SCROLL", name: "Moo Duk Kwan Flag Shrine", tag: "RIVER", x: 1245, y: 690, solved: 0 },
     { id: "s6", type: "SCROLL", name: "Temple Approach Scroll", tag: "BASICS", x: 890, y: 760, solved: 0 },
-
-    // Hyung Animal Guardians
-    {
-      id: "boss_tortoise", type: "BOSS", animal: "TORTOISE",
-      name: "Tortoise Guardian (Pyung Ahn)",
-      tag: "TORTOISE", x: 220, y: 715, hp: 3, maxHp: 3, defeated: false, hitFlash: 0
-    },
-    {
-      id: "boss_cobra", type: "BOSS", animal: "COBRA",
-      name: "Cobra Guardian (Bassai / Weh Gung)",
-      tag: "COBRA", x: 500, y: 125, hp: 2, maxHp: 2, defeated: false, hitFlash: 0
-    },
-    {
-      id: "boss_bear", type: "BOSS", animal: "BEAR",
-      name: "Bear Guardian (Sip Soo / Neh Gung)",
-      tag: "BEAR", x: 940, y: 125, hp: 2, maxHp: 2, defeated: false, hitFlash: 0
-    }
+    { id: "boss_tortoise", type: "BOSS", animal: "TORTOISE", name: "Tortoise Guardian (Pyung Ahn)", tag: "TORTOISE", x: 220, y: 715, hp: 3, maxHp: 3, defeated: false, hitFlash: 0 },
+    { id: "boss_cobra", type: "BOSS", animal: "COBRA", name: "Cobra Guardian (Bassai / Weh Gung)", tag: "COBRA", x: 500, y: 125, hp: 2, maxHp: 2, defeated: false, hitFlash: 0 },
+    { id: "boss_bear", type: "BOSS", animal: "BEAR", name: "Bear Guardian (Sip Soo / Neh Gung)", tag: "BEAR", x: 940, y: 125, hp: 2, maxHp: 2, defeated: false, hitFlash: 0 }
   ];
 }
 
-// ==========================================
-// 4. PATH SELECTION & QUESTION WEIGHTING (60/40 EE DAN BLEND)
-// ==========================================
 function selectGender(g) {
   config.gender = g;
   document.getElementById("btn-girl").classList.toggle("selected", g === "GIRL");
@@ -548,19 +489,15 @@ function pickQuestionForTag(tag) {
   let pool = QUESTIONS.filter(q => q.tag === tag && q.tier <= maxTier);
   if (pool.length === 0) pool = QUESTIONS.filter(q => q.tier <= maxTier);
 
-  // If Re-Drill mode is active, prioritize missed categories
   if (state.weakFilter.length > 0) {
     const weakPool = pool.filter(q => state.weakFilter.includes(q.cat));
     if (weakPool.length > 0) pool = weakPool;
   }
 
-  // On Ee Dan path, blend ~60% senior (tier 2) and ~40% core (tier 1) when both exist
   if (config.path === "EE_DAN" && tag !== "TORTOISE") {
     const t2 = pool.filter(q => q.tier === 2);
     const t1 = pool.filter(q => q.tier === 1);
-    if (t2.length > 0 && t1.length > 0) {
-      pool = Math.random() < 0.6 ? t2 : t1;
-    }
+    if (t2.length > 0 && t1.length > 0) pool = Math.random() < 0.6 ? t2 : t1;
   }
 
   const fresh = pool.filter(q => !state.recent.includes(q.q));
@@ -580,4 +517,151 @@ function updateHUD() {
 }
 
 function startGame(redrillWeak = false) {
-  const prevWeak = red
+  const prevWeak = redrillWeak ? Object.keys(state.missedCats) : [];
+  config.name = document.getElementById("name-input").value.trim() || "Student";
+  state = {
+    mode: "EXPLORE",
+    score: 0,
+    lives: 4,
+    rankIdx: 0,
+    recent: [],
+    missedCats: {},
+    weakFilter: prevWeak,
+    scrollsSolved: 0,
+    activeEntity: null,
+    activeQ: null,
+    etiquetteMode: false,
+    invulnTimer: 0,
+    shakeTimer: 0,
+    tick: 0
+  };
+  popups = [];
+  player.x = 720;
+  player.y = 525;
+  player.vx = 0;
+  player.vy = 0;
+  buildWorld();
+  updateHUD();
+
+  ensureAudio();
+  startBGM();
+
+  document.getElementById("setup-panel").classList.add("hidden");
+  document.getElementById("lb-panel").classList.add("hidden");
+  document.getElementById("gameover-panel").classList.add("hidden");
+  document.getElementById("controls-bar").classList.remove("hidden");
+}
+
+function resetToSetup() {
+  state.mode = "SETUP";
+  document.getElementById("gameover-panel").classList.add("hidden");
+  document.getElementById("dialog-panel").classList.add("hidden");
+  document.getElementById("controls-bar").classList.add("hidden");
+  document.getElementById("setup-panel").classList.remove("hidden");
+}
+
+function getNearbyEntity() {
+  let closest = null;
+  let bestDist = 50;
+  for (const ent of entities) {
+    if (ent.type === "BOSS" && ent.defeated) continue;
+    const d = Math.hypot(player.x - ent.x, player.y - ent.y);
+    if (d < bestDist) {
+      bestDist = d;
+      closest = ent;
+    }
+  }
+  return closest;
+}
+
+function triggerInteract() {
+  if (state.mode !== "EXPLORE") return;
+  const ent = getNearbyEntity();
+  if (!ent) return;
+
+  state.mode = "DIALOG";
+  state.activeEntity = ent;
+  state.etiquetteMode = false;
+
+  const speakerEl = document.getElementById("dialog-speaker");
+  const textEl = document.getElementById("dialog-text");
+  const choicesEl = document.getElementById("dialog-choices");
+  const banner = document.getElementById("feedback-banner");
+  banner.classList.add("hidden");
+  choicesEl.innerHTML = "";
+
+  if (ent.type === "NPC") {
+    speakerEl.textContent = ent.name;
+    textEl.textContent = ent.dialog;
+    const options = [
+      { label: `${ent.honorific} (Bow with respect)`, proper: true },
+      { label: "Yeah, got it.", proper: false },
+      { label: "Sure thing!", proper: false }
+    ].sort(() => Math.random() - 0.5);
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = opt.label;
+      btn.onclick = () => resolveEtiquette(opt.proper, ent.honorific);
+      choicesEl.appendChild(btn);
+    });
+    document.getElementById("dialog-panel").classList.remove("hidden");
+    return;
+  }
+
+  if (ent.type === "SCROLL" && state.scrollsSolved > 0 && state.scrollsSolved % 3 === 0 && !ent.etiquetteDone) {
+    ent.etiquetteDone = true;
+    state.etiquetteMode = true;
+    speakerEl.textContent = "MAT ETIQUETTE CHECK";
+    textEl.textContent = "An instructor calls the floor to attention before opening this scroll. How do you respond?";
+    ["Yes Sir! / Yes Ma'am!", "One second!", "Okay!"].sort(() => Math.random() - 0.5).forEach(txt => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = txt;
+      btn.onclick = () => resolveEtiquette(txt.startsWith("Yes"), "Yes Sir! / Yes Ma'am!");
+      choicesEl.appendChild(btn);
+    });
+    document.getElementById("dialog-panel").classList.remove("hidden");
+    return;
+  }
+
+  const q = pickQuestionForTag(ent.tag);
+  state.activeQ = q;
+  speakerEl.textContent = ent.type === "BOSS"
+    ? `${ent.name} — HP: ${"★".repeat(ent.hp)}`
+    : `${ent.name} [${q.cat}]`;
+  textEl.textContent = q.q;
+
+  const shuffled = [...q.c].sort(() => Math.random() - 0.5);
+  shuffled.forEach(choiceText => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = choiceText;
+    btn.onclick = () => resolveAnswer(choiceText);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById("dialog-panel").classList.remove("hidden");
+}
+
+function resolveEtiquette(isProper, expected) {
+  const banner = document.getElementById("feedback-banner");
+  banner.classList.remove("hidden");
+  document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+
+  if (isProper) {
+    sfxEtiquette();
+    state.score += 75;
+    spawnPopup(player.x, player.y - 26, `${expected.toUpperCase()} +75`, "#4ade80");
+    banner.style.background = "#14532d";
+    banner.style.color = "#bbf7d0";
+    banner.textContent = `Proper mat etiquette (${expected})! +75 XP Bonus`;
+  } else {
+    sfxHurt();
+    state.score = Math.max(0, state.score - 50);
+    state.missedCats["5 Tenets & Etiquette"] = (state.missedCats["5 Tenets & Etiquette"] || 0) + 1;
+    spawnPopup(player.x, player.y - 26, "ETIQUETTE -50 XP", "#f87171");
+    banner.style.background = "#7f1d1d";
+    banner.style.color = "#fecaca";
+    banner.
